@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkAge } from "../src/lib/age";
 import { HIM, newGame, step } from "../src/lib/hallway";
+import { cleanName, judgeGraphics, judgePc } from "../src/lib/pc";
 import { pages, readPath, toPath } from "../src/lib/site";
 
 describe("age check", () => {
@@ -59,6 +60,36 @@ describe("the hallway", () => {
   it("does not go on after the end", () => {
     const over = play(newGame(), { x: 0, y: 0 }, 20);
     expect(step(over, HIM, 1, 1.6)).toBe(over);
+  });
+});
+
+describe("can this computer run it", () => {
+  it("reads the name of the graphics card", () => {
+    expect(cleanName("ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 (0x00001F82) Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe("NVIDIA GeForce GTX 1650");
+    expect(cleanName("ANGLE (Intel, Intel(R) UHD Graphics 620 (0x00005917) Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe("Intel UHD Graphics 620");
+    expect(cleanName("NVIDIA GeForce RTX 3060/PCIe/SSE2")).toBe("NVIDIA GeForce RTX 3060");
+    expect(cleanName(undefined)).toBe("");
+  });
+
+  it("knows which cards are fast enough", () => {
+    const results = {
+      good: ["NVIDIA GeForce RTX 3060", "NVIDIA GeForce GTX 1060", "NVIDIA GeForce GTX 1650", "NVIDIA GeForce GTX 780", "AMD Radeon RX 580", "AMD Radeon RX 6600", "Intel Arc A750 Graphics"],
+      enough: ["NVIDIA GeForce GTX 470", "NVIDIA GeForce GTX 1050 Ti", "NVIDIA GeForce GTX 960", "AMD Radeon RX 560"],
+      weak: ["Intel UHD Graphics 620", "NVIDIA GeForce GT 710", "NVIDIA GeForce GTX 260", "AMD Radeon Vega 8 Graphics", "NVIDIA GeForce MX150"],
+      unknown: ["Google SwiftShader", "", "Mali-G78"],
+    };
+    for (const [result, names] of Object.entries(results))
+      for (const name of names) expect([name, judgeGraphics(name)]).toEqual([name, result]);
+  });
+
+  it("gives one answer", () => {
+    const pc = { windows: true, graphicsResult: "good", memory: 8 };
+    expect(judgePc(pc)).toBe("good");
+    expect(judgePc({ ...pc, memory: null })).toBe("good");
+    expect(judgePc({ ...pc, memory: 4 })).toBe("enough");
+    expect(judgePc({ ...pc, memory: 2 })).toBe("weak");
+    expect(judgePc({ ...pc, windows: false })).toBe("other");
+    expect(judgePc({ ...pc, graphicsResult: "unknown" })).toBe("unknown");
   });
 });
 
