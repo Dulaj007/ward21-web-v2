@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkAge } from "../src/lib/age";
+import { address, toComments } from "../src/lib/db";
 import { HIM, newGame, step } from "../src/lib/hallway";
 import { cleanName, judgeGraphics, judgePc } from "../src/lib/pc";
 import { pages, readPath, toPath } from "../src/lib/site";
@@ -90,6 +91,24 @@ describe("can this computer run it", () => {
     expect(judgePc({ ...pc, memory: 2 })).toBe("weak");
     expect(judgePc({ ...pc, windows: false })).toBe("other");
     expect(judgePc({ ...pc, graphicsResult: "unknown" })).toBe("unknown");
+  });
+});
+
+describe("database", () => {
+  it("builds addresses, also for the local emulator", () => {
+    expect(address("comments", { limitToLast: 5 }, "https://game.firebaseio.com/")).toBe("https://game.firebaseio.com/comments.json?limitToLast=5");
+    expect(address("bugReports", {}, "http://127.0.0.1:9000/?ns=demo")).toBe("http://127.0.0.1:9000/bugReports.json?ns=demo");
+  });
+
+  it("shows the newest comments first and never an email address", () => {
+    const comments = toComments({
+      a: { name: "First", content: "Scary", email: "first@example.com", timestamp: 1 },
+      b: { name: " ", content: "No name" },
+      c: { name: "Second", content: " Good " },
+      d: { content: 5, name: "Wrong" },
+    });
+    expect(comments).toEqual([{ id: "c", name: "Second", content: "Good" }, { id: "a", name: "First", content: "Scary" }]);
+    expect(toComments(null)).toEqual([]);
   });
 });
 
