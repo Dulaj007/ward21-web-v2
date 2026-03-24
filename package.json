@@ -1,20 +1,19 @@
 {
   "name": "ward21-web-v2",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "eslint . --max-warnings 0",
     "preview": "vite preview",
+    "lint": "eslint . --max-warnings 0",
     "test": "vitest run"
   },
   "dependencies": {
-    "@studio-freight/lenis": "^1.0.42",
-    "firebase": "^12.7.0",
-    "framer-motion": "^12.23.26",
-    "lucide-react": "^0.562.0",
+    "@fontsource-variable/stick-no-bills": "^5.3.1",
+    "@fontsource/abhaya-libre": "^5.3.1",
+    "@fontsource/special-elite": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",

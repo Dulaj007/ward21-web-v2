@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import globals from "globals";
 
 export default defineConfig([
-  globalIgnores(["dist", ".server", "src/assets", "src/components", "src/data/english", "src/data/sinhala", "src/firebase", "src/pages", "src/App.jsx", "src/main.jsx"]),
+  globalIgnores(["dist", ".server"]),
   {
     files: ["**/*.{js,jsx}"],
     extends: [js.configs.recommended, reactHooks.configs.flat.recommended],
