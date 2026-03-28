@@ -1,77 +1,68 @@
-import React, { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-
-// ---------------- PAGE IMPORTS ----------------
-import Home from "./pages/home";             // Main landing page
-import News from "./pages/news";             // News page
-import Credits from "./pages/credits";       // Credits page
-import Dmca from "./pages/dmca";             // DMCA page
-import ReportPage from "./pages/report";     // Bug/Report submission page
-import Tos from "./pages/tos";               // Terms of Service page
+import { useEffect, useRef } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+import { DownloadProvider } from "./components/Download";
+import Footer from "./components/Footer";
+import Gate from "./components/Gate";
+import Header from "./components/Header";
+import { useText } from "./lib/useText";
+import Credits from "./pages/Credits";
+import Dmca from "./pages/Dmca";
+import Home from "./pages/Home";
+import News from "./pages/News";
 import NotFound from "./pages/NotFound";
+import Report from "./pages/Report";
+import Terms from "./pages/Terms";
 
-// ---------------- COMPONENT IMPORTS ----------------
-import AgeGate from "./components/front/AgeGate";     // Age verification modal
-import LangSwitch from "./components/partials/LangSwitch"; // Language switcher component
+/** Keeps the title, the language and the position on the page in step with the address. */
+function usePage() {
+  const { hash, pathname } = useLocation();
+  const { lang, path, t } = useText();
 
-/**
- * App Component
- * -------------
- * Main application component that handles:
- * 1. Age verification before showing the main app content.
- * 2. Language selection and persistence via localStorage.
- * 3. Routing to all main pages using React Router.
- */
-const App = () => {
-  // ---------------- STATE ----------------
-  const [ageVerified, setAgeVerified] = useState(false); // Tracks if age gate has been passed
-  const [language, setLanguage] = useState("english");   // Tracks current language selection
-
-  // ---------------- EFFECT: Load from localStorage ----------------
   useEffect(() => {
-    const verified = localStorage.getItem("ageVerified") === "true";
-    const lang = localStorage.getItem("language") || "english";
-    setAgeVerified(verified);
-    setLanguage(lang);
-  }, []);
+    const name = path === "/" ? null : (t.pageTitles[path] ?? t.pageTitles[404]);
+    document.title = name ? `${name} | WARD 21` : t.title;
+    document.documentElement.lang = lang;
+  }, [lang, path, t]);
 
-  // ---------------- AGE VERIFICATION ----------------
-  if (!ageVerified) {
-    // Show AgeGate first before allowing access to main content
-    return (
-      <div>
-        {/* Language switcher for AgeGate */}
-        <LangSwitch language={language} setLanguage={setLanguage} />
+  const shown = useRef(null);
+  useEffect(() => {
+    // Glides to a section of the same page, but a new page starts right at the section
+    const behavior = shown.current === pathname ? "auto" : "instant";
+    shown.current = pathname;
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior });
+    else scrollTo({ top: 0, behavior: "instant" });
+  }, [hash, pathname]);
+}
 
-        {/* Age verification modal */}
-        <AgeGate
-          onSetLanguage={setLanguage}
-          onVerify={() => setAgeVerified(true)}
-        />
-      </div>
-    );
-  }
-
-  // ---------------- MAIN APP ROUTES ----------------
+export default function App() {
+  usePage();
+  const { path, t } = useText();
+  const routes = [
+    ["/", <Home key="home" />],
+    ["/news", <News key="news" />],
+    ["/credits", <Credits key="credits" />],
+    ["/report_bugs", <Report key="report" />],
+    ["/dmca", <Dmca key="dmca" />],
+    ["/terms", <Terms key="terms" />],
+  ];
   return (
-    <Router>
-      {/* Global language switcher */}
-      <LangSwitch language={language} setLanguage={setLanguage} />
-
-      {/* Application routes */}
-      <Routes>
-        <Route path="/" element={<Home language={language} />} />
-        <Route path="/news" element={<News language={language} />} />
-        <Route path="/credits" element={<Credits language={language} />} />
-        <Route path="/dmca" element={<Dmca language={language} />} />
-        <Route path="/report_bugs" element={<ReportPage language={language} />} />
-        <Route path="/terms" element={<Tos language={language} />} />
-
-         {/* Catch-all route for 404 */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Router>
+    <DownloadProvider>
+      <div className="site" data-page={path === "/" ? "home" : undefined}>
+        <a href="#main" className="skip">
+          {t.skip}
+        </a>
+        <Header />
+        <main id="main" tabIndex={-1} className="outline-none">
+          <Routes>
+            {["", "/si"].flatMap((prefix) =>
+              routes.map(([route, page]) => <Route key={prefix + route} path={prefix + route} element={page} />),
+            )}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+      <Gate />
+    </DownloadProvider>
   );
-};
-
-export default App;
+}
