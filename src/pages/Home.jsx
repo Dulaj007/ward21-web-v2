@@ -3,6 +3,7 @@ import Hallway from "../sections/Hallway";
 import Hero from "../sections/Hero";
 import Inside from "../sections/Inside";
 import Story from "../sections/Story";
+import Trailer from "../sections/Trailer";
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
       <Story />
       <Hallway />
       <Inside />
+      <Trailer />
       <Finale />
     </>
   );
