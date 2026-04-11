@@ -1,3 +1,4 @@
+import Behind from "../sections/Behind";
 import Finale from "../sections/Finale";
 import Hallway from "../sections/Hallway";
 import Hero from "../sections/Hero";
@@ -17,6 +18,7 @@ export default function Home() {
       <Trailer />
       <Requirements />
       <Players />
+      <Behind />
       <Finale />
     </>
   );
