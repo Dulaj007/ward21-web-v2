@@ -1,230 +1,80 @@
-# ![Ward 21](https://jpcdn.it/img/fa05b9b6a8985c90ff75d0e2f1de0ff2.png)
+# WARD 21
 
-# Ward 21 – Official Horror Game Website  
-### Game Promotion, Free Downloads & Community Feedback Platform
+The website of [WARD 21](https://github.com/Dulaj007/WARD21-UNITY), a free first person horror game from Sri Lanka. The page is dark, and the visitor holds the flashlight.
 
----
+![Moving the flashlight over the start page, then the game in the hallway](docs/ward21.webp)
 
-## Project Overview
+## What is on it
 
-This website was developed as the **official promotional platform** for the indie survival horror game **Ward 21**.  
-The goal of the project is to **market the game**, **provide free downloads**, and **build a feedback-driven community**, while delivering a **cinematic horror-themed web experience**.
+- **A flashlight.** All dark scenes share one light, which follows the mouse or a finger. Without a pointer it moves slowly by itself.
+- **A small game in the hallway.** Find three keys, but he comes closer whenever your light is somewhere else. Works with a mouse, a finger or the arrow keys.
+- **A phone that rings.** Answer it, and Emily asks the questions of the story.
+- **A wall with photos from the game**, with a large view and arrow keys.
+- **The trailer** in an old television. YouTube is only contacted after you press play.
+- **"Check this computer"** compares the graphics card and the memory with the requirements, inside the browser.
+- **Comments, bug reports and DMCA notices**, kept in a Firebase database.
+- **English and Sinhala**, each with its own addresses: `/news` and `/si/news`.
+- **An age check** with the exact date of birth, asked only once.
+- **Sounds** made by the browser, without any sound files. They are off until you switch them on.
 
-Key objectives:
+| | |
+|---|---|
+| ![The phone on the wall and the story on old paper](docs/story.jpg) | ![Photos from the game on a dirty wall](docs/inside.jpg) |
+| ![The trailer in an old television](docs/trailer.jpg) | ![The requirements on green hospital tiles](docs/requirements.jpg) |
 
-- Promote the **Ward 21 survival horror game**
-- Allow players to **download the game for free**
-- Collect **player feedback and reports**
-- Target both **local Sinhala audiences** and **international players**
-- Deliver an immersive **dark, horror-themed UI** with modern effects
+![Four pages on a phone: start page, game, Sinhala start page, updates](docs/phone.jpg)
 
-The site focuses on **performance, accessibility, and atmosphere**, combining smooth animations, parallax depth, and carefully designed dark visuals.
+## Start it
 
----
+You need Node.js 22 or newer.
 
-## Core Features
+```bash
+npm install
+npm run dev
+```
 
-- 🎮 **Free Game Downloads** (step-by-step flow)
-- 👤 **Age Gate / Mature Audience Filter**
-- 🌐 **Multilingual Support (English & Sinhala)**
-- 🧟 **Horror-themed UI & Dark Mode Design**
-- 🖼️ **Parallax Image Effects (Depth / 3D Feel)**
-- 📰 **News & Updates System**
-- 💬 **Player Feedback & Reports (Firebase)**
-- 📩 **Email Collection for Download Access**
-- 🎬 **Trailer & Media Sections**
-- ⚡ **Custom Splash Screen & Smooth Page Transitions**
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the site on your computer |
+| `npm run build` | Builds the site into `dist` and writes the HTML of every page |
+| `npm run preview` | Shows the finished build |
+| `npm run lint` | Checks the code |
+| `npm test` | Runs the tests |
 
----
+## Settings
 
-## Root Project Structure
+Copy `.env.example` to `.env`. All settings are optional: without them the site works, and players are sent to Discord instead.
+
+| Setting | What it is for |
+|---|---|
+| `VITE_FIREBASE_DATABASE_URL` | The Firebase Realtime Database for comments, reports and downloads |
+| `VITE_DOWNLOAD_LINK` | Where the download button leads to |
+| `SITE_URL` | The address of the site, for the sitemap and link previews. Vercel fills it in by itself |
+
+Paste [database.rules.json](database.rules.json) into the rules of the database (Firebase console, Realtime Database, Rules). With these rules everyone can read the comments, but nobody can read names and emails of players, or change and delete anything.
+
+## How it is built
+
+React 19, Vite 8 and Tailwind CSS 4. There is no server: the build writes the finished HTML of every page, so the text is there before any script runs, and search engines and link previews can read it.
 
 ```text
-ward21-web-v2/
-├─ public/
-│  ├─ img/                     # Static images & fallback visuals
-│  ├─ vid/                     # Trailer & background videos
-│  └─ ward21logo.png
-│
-├─ src/
-│  ├─ assets/
-│  │  ├─ fonts/
-│  │  ├─ img/
-│  │  ├─ json/                 # Static content & config
-│  │  └─ vid/
-│
-│  ├─ components/
-│  │  ├─ front/
-│  │  │  └─ AgeGate.jsx        # Age verification & splash screen
-│  │
-│  │  ├─ hooks/
-│  │  │  ├─ useParallax.js     # Parallax scroll effects
-│  │  │  └─ useTypewriter.js
-│  │
-│  │  ├─ partials/
-│  │  │  ├─ nav.jsx
-│  │  │  ├─ footer.jsx
-│  │  │  └─ LangSwitch.jsx
-│  │
-│  │  ├─ sections/
-│  │  │  ├─ home-hero.jsx
-│  │  │  ├─ home-story.jsx
-│  │  │  ├─ home-about.jsx
-│  │  │  ├─ home-news.jsx
-│  │  │  ├─ Gameplay.jsx
-│  │  │  ├─ Credits.jsx
-│  │  │  ├─ watch-trailer.jsx
-│  │  │  ├─ report.jsx
-│  │  │  └─ tos.jsx
-│  │
-│  │  └─ ui/
-│  │     ├─ DownloadModal.jsx
-│  │     ├─ GameAlbum.jsx
-│  │     ├─ TrailerButton.jsx
-│  │     └─ NewsCard.jsx
-│
-│  ├─ data/
-│  │  ├─ english/              # English content constants
-│  │  └─ sinhala/              # Sinhala content constants
-│
-│  ├─ firebase/
-│  │  └─ config.js             # Firestore integration
-│
-│  ├─ pages/
-│  │  ├─ home.jsx
-│  │  ├─ news.jsx
-│  │  ├─ report.jsx
-│  │  ├─ credits.jsx
-│  │  ├─ tos.jsx
-│  │  └─ NotFound.jsx
-│
-│  ├─ App.jsx
-│  ├─ main.jsx
-│  └─ index.css
-│
-├─ .env
-├─ package.json
-├─ index.html
-└─ eslint.config.js
+scripts/prerender.js   Writes the HTML of every page after the build
+src/
+  data/                All texts in English and Sinhala, requirements, credits
+  lib/                 Flashlight, hallway game, sounds, database, age check
+  components/          Header, footer, age check, download window, form fields
+  sections/            The parts of the start page, from top to bottom
+  pages/               Start page, updates, credits, reports, legal pages
+  media/               Pictures, videos, photos from the game
+tests/                 Rules of the game, age check, texts
 ```
-## Technologies Used
 
-### 1. React.js
-- Component-based architecture for clean, modular UI
-- Reusable sections for hero, story, gameplay, and downloads
-- Page-level separation for scalability
+**Add an update:** put a new entry at the top of `news.entries` in `src/data/en.js` and `src/data/si.js`, and its photo into `src/data/news.js`. The tests tell you if a text is missing in one language.
 
----
+**Add a photo:** save it as `src/media/photos/name.webp` (1440 pixels wide) and `name-s.webp` (640 pixels wide), then add the name to the list in `src/sections/Inside.jsx`.
 
-### 2. Tailwind CSS
-- Utility-first styling with a dark horror color palette
-- Smooth hover, transition, and focus effects
-- Responsive design optimized for desktop & mobile
-- Custom gradients and lighting-style shadows
+Every pull request is linted, tested and built by [GitHub Actions](.github/workflows/ci.yml).
 
----
+## Made by
 
-### 3. Scroll & Parallax Effects
-- Custom `useParallax` hook for depth-based motion
-- Scroll-triggered animations to enhance immersion
-- Layered images to simulate 3D depth feeling
-- Smooth easing for cinematic transitions
-
----
-
-### 4. Multilingual System (English & Sinhala)
-- Entire landing page supports dual languages
-- Text content managed via constant data files
-- Easy scalability for future languages
-- Special focus on Sinhala local audience marketing
-
----
-
-### 5. Firebase (Firestore)
-Stores:
-- Player feedback
-- Bug reports
-- Download submissions (email & name)
-
-Additional features:
-- Secure and scalable backend
-- Real-time updates for admin review
-
----
-
-### 6. Age Gate & Splash Screen
-- Custom-built age verification screen
-- Ensures mature audience only access
-- Prevents immediate content exposure
-- Enhances horror immersion and responsibility
-
----
-
-### 7. Download System
-**Step-by-step download flow:**
-1. Enter name & email  
-2. Submit details  
-3. Unlock download access  
-
-**Helps to:**
-- Track player interest
-- Build early community
-- Gather feedback
-
----
-
-### 8. Horror-Themed Design Language
-- Dark UI with red/gray accents
-- High-contrast typography
-- Atmospheric spacing and layout
-- Designed to match survival horror tone
-
----
-
-## Performance & Optimization
-- Lightweight images with lazy loading
-- Reduced animation complexity on mobile
-- Minimal JS overhead for better load times
-- Clean separation of assets and logic
-
----
-
-## Project Challenges
-- Balancing visual atmosphere vs performance
-- Designing parallax effects without overloading GPU
-- Ensuring Sinhala fonts remain readable in dark UI
-- Managing smooth animations across low-end devices
-
----
-
-## Intended Use
-- Official **Ward 21** game website
-- Free game distribution
-- Marketing & player engagement
-- Feedback and bug reporting
-- Community growth
-
----
-
-## Resources & Inspirations
-- Horror game UI references
-- Modern React landing pages
-- Indie game marketing websites
-- Tailwind CSS documentation
-- Firebase documentation
-
----
-
-## Developer Notes
-- This project is fully custom designed and developed
-- No website templates were used
-- Focused on clean architecture, scalability, and immersion
-- Designed for long-term updates alongside game development
-
----
-
-## Developed & Designed by  
-**Yasitha Dulaj**
-
-🔗 GitHub: https://github.com/Dulaj007  
-🎮 Game Website: https://ward21.info.gf
+[Yasitha Dulaj](https://github.com/Dulaj007), who also made the game. Pictures, videos and texts belong to WARD 21.
