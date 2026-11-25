@@ -24,7 +24,7 @@ import { Link } from "react-router-dom";
 const Footer = () => {
   return (
     <footer className="sticky bottom-0 z-5 h-auto bg-black text-white">
-      <div className="h-full py-10 max-w-7xl mx-auto px-6 flex flex-col justify-center">
+      <div className="h-full pt-10 pb-24 md:pb-10 max-w-7xl mx-auto px-6 flex flex-col justify-center">
         
         {/* ---------------- GRID: 4 MAIN SECTIONS ---------------- */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-12 text-sm tracking-widest">
@@ -43,13 +43,13 @@ const Footer = () => {
           <div>
             <ul className="space-y-2 text-white/60">
               <li>
-                <Link to="/" className="hover:underline transition duration-300">Story</Link>
+                <Link to="/?scrollTo=story" className="hover:underline transition duration-300">Story</Link>
               </li>
               <li>
-                <Link to="/" className="hover:underline transition duration-300">Requirements</Link>
+                <Link to="/?scrollTo=about" className="hover:underline transition duration-300">Requirements</Link>
               </li>
               <li>
-                <Link to="/" className="hover:underline transition duration-300">Gameplay</Link>
+                <Link to="/?scrollTo=gameplay" className="hover:underline transition duration-300">Gameplay</Link>
               </li>
             </ul>
           </div>
@@ -109,7 +109,7 @@ const Footer = () => {
 
         {/* ---------------- COPYRIGHT SECTION ---------------- */}
         <div className="mt-20 pt-6 border-t border-white/10 text-center text-xs text-white/40 tracking-widest">
-          <span className="text-xl">©</span> 2025 WARD21. All Rights Reserved.
+          <span className="text-xl">©</span> {new Date().getFullYear()} WARD21. All Rights Reserved.
         </div>
       </div>
     </footer>
