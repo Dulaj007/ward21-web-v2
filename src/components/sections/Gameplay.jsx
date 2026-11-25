@@ -1,6 +1,5 @@
-import React, { useState } from "react";
 import GameAlbum from "../ui/GameAlbum";
-import bgImage from "../../assets/img/bgs.png";
+import bgImage from "../../assets/img/bgs.webp";
 // gameplay images
 import img1 from "../../assets/img/gameplay/im1.png";
 import img2 from "../../assets/img/gameplay/im2.png";

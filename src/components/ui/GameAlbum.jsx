@@ -1,144 +1,95 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
 
 /* ============================================================
    🔧 MANUAL IMAGE POSITIONS
    ============================================================
-   Each object defines the position, rotation, scale, opacity,
-   and zIndex for a specific image slot in the slider.
-   The order is LEFT ➜ MAIN ➜ RIGHT ➜ Far right / hidden.
+   Position of a photo by its distance to the current one:
+   -1 is the photo before, 0 the one in the middle, 1 the next.
+   The outer two are invisible, they only wait for their turn.
 ============================================================ */
-const POSITIONS = [
-  // 1️⃣ Far left – completely hidden offscreen
-  { x: -1600, y: 0, rotate: -6, scale: 0.8, opacity: 1, z: 7 },
+const POSITIONS = {
+  "-2": { x: -170, rotate: -7, scale: 0.8, opacity: 0, z: 1 },
+  "-1": { x: -92, rotate: -4, scale: 0.9, opacity: 1, z: 3 },
+  0: { x: 0, rotate: 0, scale: 1, opacity: 1, z: 5 },
+  1: { x: 92, rotate: 4, scale: 0.9, opacity: 1, z: 3 },
+  2: { x: 170, rotate: 7, scale: 0.8, opacity: 0, z: 1 },
+};
 
-  // 2️⃣ Slightly visible (peek from left)
-  { x: 900, y: 0, rotate: -2, scale: 1.1, opacity: 1, z: 2 },
-
-  // 3️⃣ MAIN FOCUS (centered, big & clear)
-  { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1, z: 5 },
-
-  // 4️⃣ Small image visible on right
-  { x: 900, y: 0, rotate: 4, scale: 1, opacity: 1, z: 3 },
-
-  // 5️⃣ Far right – mostly hidden offscreen
-  { x: 1400, y: 0, rotate: 6, scale: 0.8, opacity: 0, z: 1 },
-];
+/** So many pixels a finger has to move to turn to another photo. */
+const SWIPE = 40;
 
 /* ============================================================
-   🎞 AnimatedImage Component
+   🧩 GameAlbum Component
    ============================================================
-   A single image in the slider with absolute positioning,
-   smooth transitions, borders, shadows, and 3D transforms.
+   All photos of the game, one after the other:
+   - Smooth transitions between manual positions
+   - Buttons, arrow keys and swiping
+   - After the last photo it starts again
 ============================================================ */
-const AnimatedImage = ({ image, position }) => (
-  <img
-    src={image}
-    alt=""
-    className="
-      absolute top-1/2 left-1/2
-      object-cover rounded
-      transition-all duration-700 ease-in-out
-      pointer-events-none
-      border-y-3 border-x-7 border-white/70
-      shadow-black/80 shadow-2xl
-    "
-    style={{
-      transform: `translate(-50%, -50%) translate(${position.x}px, ${position.y}px)
-        rotate(${position.rotate}deg) scale(${position.scale})`,
-      opacity: position.opacity,
-      zIndex: position.z,
-    }}
-  />
-);
+const GameAlbum = ({ images }) => {
+  const [current, setCurrent] = useState(0);
+  const touchStart = useRef(0);
 
-/* ============================================================
-   🧩 ShortSlider Component
-   ============================================================
-   A horizontal, multi-image slider with:
-   - Manual 3D-style positions for a cinematic effect
-   - Smooth transitions
-   - Left / Right navigation buttons
-   - Dynamic main focus image
-============================================================ */
-const ShortSlider = ({ images: allImages }) => {
-  // -------------------- STATE --------------------
-  const [currentIndex, setCurrentIndex] = useState(0); // Tracks the currently focused image
+  const turn = (step) => setCurrent((prev) => (prev + step + images.length) % images.length);
 
-  /* ============================================================
-     Helper function to get the 5 visible images around the main
-     image for mapping with POSITIONS array.
-     Returns null for indexes out of bounds.
-  ============================================================ */
-  const getVisibleImages = () => {
-    return [
-      allImages[currentIndex - 1] || null, // Left peek
-      allImages[currentIndex] || null,     // Main focus
-      allImages[currentIndex + 1] || null, // Right small
-      allImages[currentIndex + 2] || null, // Far right
-      allImages[currentIndex + 3] || null, // Far right hidden
-    ];
-  };
+  const button =
+    "px-5 py-2 rounded-full bg-white/20 text-white hover:scale-110 duration-500 transition hover:drop-shadow-[0_0_8px_rgba(255,0,0,0.8)] cursor-pointer";
 
   return (
-    <section className="w-full h-[40vh] sm:h-[50vh] md:h-[70vh] lg:h-[90vh] xl:h-[120vh] bg-transparent relative z-50">
-
-      {/* ============================================================
-         ⬅️➡️ Navigation Buttons
-         ============================================================
-         Positioned below the slider, centered horizontally.
-         Includes hover effects, scaling, and drop-shadow for UX.
-      ============================================================ */}
-      <div className="md:sticky -mb-10 md:mb-10 top-[90%] z-50">
-        <div className="relative left-1/2 -translate-x-1/2 flex justify-center items-center z-50 pb-5 sm:p-0">
-          <div className="flex gap-2 px-10 md:px-20 bg-white/5 backdrop-blur-md py-2 md:py-3 rounded-full">
-
-            {/* PREVIOUS BUTTON */}
-            <button
-              onClick={() => setCurrentIndex((prev) => Math.max(prev - 1, 0))}
-              className="px-5 py-2 rounded-full bg-white/20 text-white hover:scale-110 duration-500
-                         hover:bg-white/20 transition flex items-center justify-center hover:drop-shadow-[0_0_8px_rgba(255,0,0,0.8)]"
-            >
-              <FaArrowLeft size={20} />
-            </button>
-
-            {/* NEXT BUTTON */}
-            <button
-              onClick={() => setCurrentIndex((prev) => Math.min(prev + 1, allImages.length - 1))}
-              className="px-5 py-2 rounded-full bg-white/20 text-white hover:scale-110 duration-500
-                         hover:bg-white/20 transition flex items-center justify-center hover:drop-shadow-[0_0_8px_rgba(255,0,0,0.8)]"
-            >
-              <FaArrowRight size={20} />
-            </button>
-
-          </div>
-        </div>
+    <div
+      role="group"
+      aria-label="Photos from the game"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") turn(-1);
+        if (e.key === "ArrowRight") turn(1);
+      }}
+      onTouchStart={(e) => (touchStart.current = e.touches[0].clientX)}
+      onTouchEnd={(e) => {
+        const moved = e.changedTouches[0].clientX - touchStart.current;
+        if (Math.abs(moved) > SWIPE) turn(moved < 0 ? 1 : -1);
+      }}
+      className="relative z-10 py-20 md:py-28 overflow-hidden"
+    >
+      {/* ==================== PHOTOS ==================== */}
+      <div className="relative w-[84%] md:w-[70%] max-w-6xl aspect-video mx-auto">
+        {Object.keys(POSITIONS).map((offset) => {
+          const index = (current + Number(offset) + images.length) % images.length;
+          const { x, rotate, scale, opacity, z } = POSITIONS[offset];
+          return (
+            <img
+              key={index}
+              src={images[index]}
+              alt={offset === "0" ? `Photo ${index + 1} of ${images.length} from the game` : ""}
+              className="absolute inset-0 w-full h-full object-cover rounded pointer-events-none
+                transition-all duration-700 ease-in-out
+                border-y-3 border-x-7 border-white/70 shadow-black/80 shadow-2xl"
+              style={{
+                transform: `translateX(${x}%) rotate(${rotate}deg) scale(${scale})`,
+                opacity,
+                zIndex: z,
+                filter: offset === "0" ? "none" : "brightness(0.5)",
+              }}
+            />
+          );
+        })}
       </div>
 
-      {/* ============================================================
-         🎨 IMAGE CONTAINER
-         ============================================================
-         Contains the currently visible images with absolute 
-         positioning to enable 3D-style layering and smooth transitions.
-      ============================================================ */}
-      <div className="h-[100%] overflow-hidden">
-        <div className="relative w-[90%] h-[90%] mx-auto">
-          <div className="absolute top-1/2 left-1/2 w-full h-full -translate-x-1/2 -translate-y-1/2">
-            {getVisibleImages().map(
-              (img, index) =>
-                img && (
-                  <AnimatedImage
-                    key={img}
-                    image={img}
-                    position={POSITIONS[index]}
-                  />
-                )
-            )}
-          </div>
-        </div>
+      {/* ==================== BUTTONS ==================== */}
+      <div className="relative z-10 mt-8 md:mt-10 mx-auto w-fit flex items-center gap-4 px-6 py-2 md:py-3 bg-white/5 backdrop-blur-md rounded-full text-white">
+        <button type="button" aria-label="Photo before" onClick={() => turn(-1)} className={button}>
+          <FaArrowLeft size={20} />
+        </button>
+        <span aria-live="polite" className="w-20 text-center tracking-widest">
+          <span className="theme-color">{current + 1}</span>
+          <span className="text-white/60"> / {images.length}</span>
+        </span>
+        <button type="button" aria-label="Next photo" onClick={() => turn(1)} className={button}>
+          <FaArrowRight size={20} />
+        </button>
       </div>
-    </section>
+    </div>
   );
 };
 
-export default ShortSlider;
+export default GameAlbum;
