@@ -4,6 +4,7 @@ import { FaInstagram, FaDiscord, FaGithub, FaLinkedinIn } from "react-icons/fa";
 
 import english from "../../data/english/dev.json";
 import sinhala from "../../data/sinhala/dev.json";
+import corridor from "../../assets/img/sytmReqBg.webp"; // Corridor with two candles
 
 /**
  * HomeDev Component
@@ -27,8 +28,15 @@ const HomeDev = ({ language }) => {
   const dev = data.dev;
 
   return (
-    <section className="w-full relative flex items-center justify-center bg-black text-white px-6 py-20">
-      <div className="max-w-4xl text-left space-y-12 tracking-widest">
+    <section
+      className="w-full relative flex items-center justify-center bg-black bg-cover bg-center text-white px-6 py-30 md:py-40"
+      style={{ backgroundImage: `url(${corridor})` }}
+    >
+      {/* The corridor fades into the black of the page, and is darker behind the text */}
+      <div className="absolute inset-0 bg-black/55" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
+
+      <div className="relative max-w-4xl text-left space-y-12 tracking-widest">
 
         {/* -------------------- PERSONAL MESSAGE / QUOTE -------------------- */}
         <blockquote className="text-sm md:text-xl italic leading-relaxed border-l-4 border-white/20 pl-6 md:pl-8">
