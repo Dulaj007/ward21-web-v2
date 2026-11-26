@@ -190,7 +190,7 @@ const HomeFeedback = () => {
       {/* ================= COMMENT BOX ================= */}
       {/* User input form with Firebase integration */}
       <div
-        className="h-[70vh] items-center justify-end px-4 tracking-widest text-left relative bg-cover bg-start"
+        className="min-h-[70vh] flex items-center px-4 tracking-widest text-left relative bg-cover bg-center"
         style={{ backgroundImage: `url(${bgImage})` }}
       >
         {/* Gradient overlays for depth */}
@@ -198,7 +198,7 @@ const HomeFeedback = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-transparent"></div>
         <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
 
-        <div className="relative z-10 max-w-7xl h-full flex mx-auto items-center justify-end">
+        <div className="relative z-10 w-full max-w-7xl flex mx-auto items-center justify-end">
           <div className="w-full max-w-xl p-8 shadow-lg">
 
             {/* Section Title */}
@@ -215,6 +215,7 @@ const HomeFeedback = () => {
               <input
                 type="text"
                 placeholder="Name"
+                aria-label="Name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] border border-white/20 rounded-4xl px-4 py-3 text-white outline-none focus:border-white/50 transition"
@@ -224,6 +225,7 @@ const HomeFeedback = () => {
               <input
                 type="email"
                 placeholder="Email"
+                aria-label="Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] border border-white/20 rounded-4xl px-4 py-3 text-white outline-none focus:border-white/50 transition"
@@ -233,6 +235,7 @@ const HomeFeedback = () => {
               <textarea
                 rows="4"
                 placeholder="Comment"
+                aria-label="Comment"
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 className="w-full drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] border border-white/20 rounded-4xl px-4 py-3 text-white outline-none resize-none focus:border-white/50 transition"
