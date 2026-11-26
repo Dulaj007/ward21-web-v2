@@ -1,94 +1,56 @@
-// src/components/ui/HeroMedia.jsx
-import { useEffect, useRef, useState } from "react";
+// src/components/ui/blogBox.jsx
+import { useInView } from "react-intersection-observer";
 import TrailerButton from "./TrailerButton"; // Reusable button component for trailer actions
 
 /**
  * HeroMedia Component
  * -------------------
- * A responsive hero section for displaying either a video or image with overlay content.
- * 
- * Features:
- * 1. Supports dynamic media types: video or image.
- * 2. Smooth transition and scaling when the section enters the viewport.
- * 3. Overlay content includes a title and interactive buttons.
- * 4. Uses IntersectionObserver to trigger animations only when visible.
- * 
+ * A wide video that grows when it is scrolled into view, with a title, a text and a button.
+ * The text stands in the lower left corner, and on phones below the video, so the picture stays free.
+ *
  * Props:
- * - mediaType: "video" | "image" (default: "video") — determines media type
- * - mediaSrc: string — URL or path to the video/image
- * - title: string — optional overlay title text
+ * - mediaSrc: string — path to the video, only loaded when the section comes close
+ * - title: string — title of the section
+ * - description: string — highlighted text
  * - btnName: string — primary button text
- * - btnNameSecond: string — secondary button text (optional)
- * - trailerLink: string — link to trailer or related page
+ * - btnNameSecond: string — text of the button on hover
+ * - trailerLink: string — link to the trailer
  */
-const HeroMedia = ({ mediaType = "video", mediaSrc, title, btnName, btnNameSecond, trailerLink }) => {
-  const sectionRef = useRef(null); // Reference to the section element for IntersectionObserver
-  const [active, setActive] = useState(false); // Tracks whether the section is in view for animation
-
-  // IntersectionObserver to detect when the section enters the viewport
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => setActive(entry.isIntersecting), // Set active state based on visibility
-      { threshold: 0.7 } // Trigger when 70% of the section is visible
-    );
-
-    if (sectionRef.current) observer.observe(sectionRef.current);
-
-    return () => observer.disconnect(); // Cleanup observer on unmount
-  }, []);
+const HeroMedia = ({ mediaSrc, title, description, btnName, btnNameSecond, trailerLink }) => {
+  const [closeRef, close] = useInView({ rootMargin: "600px", triggerOnce: true });
+  const [mediaRef, active] = useInView({ threshold: 0.5 });
 
   return (
-    <section
-      ref={sectionRef}
-      className="w-full h-[90vh] z-10 bg-black flex items-center justify-center relative"
-    >
-      {/* ================= MEDIA CONTAINER ================= */}
+    <div ref={closeRef} className="w-full py-10 md:py-0 md:h-[90vh] bg-black flex items-center justify-center">
       <div
-        className={`
-          aspect-square h-[70%] 
-          transition-all duration-700 ease-out
-          ${active ? "w-[90%]" : "w-[50%]"} 
-          relative
-        `}
+        ref={mediaRef}
+        className={`relative transition-all duration-700 ease-out ${active ? "w-[90%]" : "w-[90%] md:w-[60%]"}`}
       >
-        {/* Render video or image based on mediaType */}
-        {mediaType === "video" ? (
+        {/* ================= VIDEO ================= */}
+        <div className="relative w-full aspect-square sm:aspect-video md:aspect-auto md:h-[76vh] overflow-hidden rounded-xl bg-white/5">
           <video
-            src={mediaSrc}
+            src={close ? mediaSrc : undefined}
             autoPlay
             loop
             muted
             playsInline
-            className="w-full h-full object-cover rounded-xl"
+            className="w-full h-full object-cover"
           />
-        ) : (
-          <img
-            src={mediaSrc}
-            alt="Hero Media"
-            className="w-full h-full object-cover rounded-xl"
-          />
-        )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/10 to-transparent pointer-events-none" />
+        </div>
 
-        {/* ================= OVERLAY CONTENT ================= */}
-        <div className="absolute space-y-5 top-3/7 md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 z-20">
-          {/* Optional title overlay */}
-          {title && (
-            <p className="md:indent-30 font-semibold">
-              <span className="bg-white/50 md:bg-white text-sm px-1 md:text-base p-1 md:py-2 text-black tracking-widest">
-                {title}
-              </span>
-            </p>
-          )}
-
-          {/* Trailer button(s) */}
-          <TrailerButton
-            btnName={btnName}
-            btnNameSecond={btnNameSecond}
-            trailerLink={trailerLink}
-          />
+        {/* ================= TITLE, TEXT, BUTTON ================= */}
+        <div className="relative space-y-4 -mt-8 md:mt-0 md:absolute md:bottom-10 md:left-10 md:max-w-2xl">
+          <h2 className="text-3xl md:text-5xl font-bold theme-color">{title}</h2>
+          <p className="font-semibold leading-loose">
+            <span className="bg-white text-black text-sm md:text-base p-1 tracking-widest box-decoration-clone">
+              {description}
+            </span>
+          </p>
+          <TrailerButton btnName={btnName} btnNameSecond={btnNameSecond} trailerLink={trailerLink} />
         </div>
       </div>
-    </section>
+    </div>
   );
 };
 
