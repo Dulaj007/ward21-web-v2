@@ -1,0 +1,10 @@
+[
+  { "id": "home", "label": "ඉහලට" },
+  { "id": "about", "label": "සරළව" },
+  { "id": "story", "label": "කතාව" },
+  { "id": "requirements", "label": "අවශ්‍යතා" },
+  { "id": "gameplay", "label": "ගේම් දැර්ශන" },
+  { "id": "news", "label": "නවතම" },
+  { "id": "credits", "label": "ස්තුති" },
+  { "id": "dev", "label": "නිර්මාතෘ" }
+]
