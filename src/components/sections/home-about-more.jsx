@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { useInView } from "react-intersection-observer";
 import Location from "../../assets/img/gameplay/im4.png";
 import Gameplay from "../../assets/img/gameplay/im5.png";
 
@@ -8,126 +9,78 @@ import useParallax from "../hooks/useParallax";
 import english from "../../data/english/about.json";
 import sinhala from "../../data/sinhala/about.json";
 
+/* Text that is typed word by word. The rest is already there but invisible,
+   so the page below does not move while it is typed. */
+const TypedText = ({ text, show, className = "" }) => {
+  const typed = useTypewriter(text, 60, show);
+  return (
+    <p className={`text-lg leading-relaxed text-white/80 [word-spacing:0.3em] ${className}`}>
+      {typed}
+      <span className="opacity-0">{text.slice(typed.length)}</span>
+    </p>
+  );
+};
+
+/* Picture that slides in and moves a little while scrolling */
+const Picture = ({ imageRef, src, alt, show }) => (
+  <div className="relative h-[50vh] overflow-hidden">
+    <img
+      ref={imageRef}
+      src={src}
+      alt={alt}
+      className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-out scale-105
+        ${show ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-20"}
+      `}
+    />
+  </div>
+);
+
 /**
  * AdditionalInfo Component
  * ------------------------
- * Displays additional information about the game, including:
- * 1. Gameplay section with image and typewriter text.
- * 2. Location section with image and typewriter text.
- * 3. Scroll-based reveal animations.
- * 4. Parallax effects for images.
- * 
+ * Gameplay and location, each with a picture and a text.
+ * Every half appears and starts typing when it is scrolled into view.
+ *
  * Props:
  *  - language: string ("english" | "sinhala") to select language-specific JSON content.
- * 
- * Features:
- *  - Intersection Observer for scroll-triggered reveal.
- *  - Typewriter text animation with configurable speed.
- *  - Parallax effect on images using custom hook.
  */
 const AdditionalInfo = ({ language }) => {
-  const sectionRef = useRef(null); // Reference to section for scroll observer
-  const imageRef = useRef(null);   // Reference to first image for parallax
-  const imageRef2 = useRef(null);  // Reference to second image for parallax
+  const imageRef = useRef(null);   // Gameplay picture, for parallax
+  const imageRef2 = useRef(null);  // Location picture, for parallax
 
-  const [show, setShow] = useState(false); // Controls scroll-triggered reveal
+  const [gameplayRef, showGameplay] = useInView({ threshold: 0.3, triggerOnce: true });
+  const [locationRef, showLocation] = useInView({ threshold: 0.3, triggerOnce: true });
 
   /* 🌍 Language Data */
   const data = language === "sinhala" ? sinhala : english;
   const info = data.additionalInfo;
 
-  /* 👀 Reveal on scroll using Intersection Observer */
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setShow(true); // Reveal section when 40% visible
-      },
-      { threshold: 0.4 }
-    );
-
-    if (sectionRef.current) observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
-
-  /* 🔁 Reset reveal effect on language change */
-  useEffect(() => {
-    setShow(false); // Hide temporarily
-    const timer = setTimeout(() => setShow(true), 50); // Show after small delay
-    return () => clearTimeout(timer);
-  }, [language]);
-
-  /* ⌨️ Typewriter effect for gameplay and location text */
-  const gameplayText = useTypewriter(info.gameplay.text, 60, show);
-  const locationText = useTypewriter(info.location.text, 60, show);
-
   /* 🌀 Parallax effect on images */
   useParallax([imageRef, imageRef2]);
 
+  const title = "text-4xl md:text-5xl font-bold theme-color mb-6 transition-all duration-700";
+  const reveal = (show) => (show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6");
+
   return (
-    <section
-      ref={sectionRef}
-      className="w-full py-30 px-6 md:px-16 bg-black text-white overflow-hidden"
-    >
+    <section className="w-full py-30 px-6 md:px-16 bg-black text-white overflow-hidden">
       <div className="max-w-8xl mx-auto grid md:grid-cols-2 gap-16 items-center">
 
         {/* -------------------- GAMEPLAY IMAGE + TEXT -------------------- */}
-        <div className="space-y-10">
-          {/* Gameplay Image with reveal & parallax */}
-          <div className="relative h-[50vh] overflow-hidden">
-            <img
-              ref={imageRef}
-              src={Gameplay}
-              alt="Ward 21 Gameplay"
-              className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-out scale-105
-                ${show ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-20"}
-              `}
-            />
-          </div>
-
-          {/* Gameplay Title + Typewriter Text */}
+        <div ref={gameplayRef} className="space-y-10">
+          <Picture imageRef={imageRef} src={Gameplay} alt="Ward 21 Gameplay" show={showGameplay} />
           <div>
-            <h2
-              className={`text-4xl md:text-5xl font-bold theme-color mb-6 transition-all duration-700 text-right
-                ${show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}
-              `}
-            >
-              {info.gameplay.title}
-            </h2>
-
-            <p className="text-lg leading-relaxed text-white/80 min-h-[160px] [word-spacing:0.3em] text-right">
-              {gameplayText}
-            </p>
+            <h2 className={`${title} text-right ${reveal(showGameplay)}`}>{info.gameplay.title}</h2>
+            <TypedText text={info.gameplay.text} show={showGameplay} className="text-right" />
           </div>
         </div>
 
         {/* -------------------- LOCATION IMAGE + TEXT -------------------- */}
-        <div className="space-y-10">
-          {/* Location Title + Typewriter Text */}
+        <div ref={locationRef} className="space-y-10">
           <div>
-            <h2
-              className={`text-4xl md:text-5xl font-bold theme-color mb-6 transition-all duration-700
-                ${show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}
-              `}
-            >
-              {info.location.title}
-            </h2>
-
-            <p className="text-lg leading-relaxed text-white/80 min-h-[160px] [word-spacing:0.3em]">
-              {locationText}
-            </p>
+            <h2 className={`${title} ${reveal(showLocation)}`}>{info.location.title}</h2>
+            <TypedText text={info.location.text} show={showLocation} />
           </div>
-
-          {/* Location Image with reveal & parallax */}
-          <div className="relative h-[50vh] overflow-hidden">
-            <img
-              ref={imageRef2}
-              src={Location}
-              alt="Ward 21 Location"
-              className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-out scale-105
-                ${show ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-20"}
-              `}
-            />
-          </div>
+          <Picture imageRef={imageRef2} src={Location} alt="Ward 21 Location" show={showLocation} />
         </div>
 
       </div>
