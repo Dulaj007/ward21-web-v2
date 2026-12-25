@@ -1,70 +1,72 @@
-// src/components/home/HomeNews.jsx
-import { useEffect, useRef, useState } from "react";
-import img1 from "../../assets/img/gameplay/im29.png";
-
-
-import HeroMedia from "../ui/blogBox";
+// src/components/sections/home-news.jsx
+import { Link } from "react-router-dom";
+import { useInView } from "react-intersection-observer";
+import editor from "../../assets/img/gameplay/im29.png";
+import letter from "../../assets/img/gameplay/im17.png";
+import creature from "../../assets/img/gameplay/im12.png";
 
 import english from "../../data/english/blog.json";
 import sinhala from "../../data/sinhala/blog.json";
 
+/* Photos on the wall: where they hang, and how far they are turned */
+const PHOTOS = [
+  { src: editor, className: "w-[78%] top-0 right-0", rotate: 4 },
+  { src: letter, className: "w-[62%] top-[26%] left-0", rotate: -7 },
+  { src: creature, className: "w-[70%] bottom-0 right-[4%]", rotate: -2 },
+];
+
 /**
  * HomeNews Component
  * ------------------
- * Displays news/blog items on the homepage with accompanying media (images/videos).
- * 
- * Features:
- * 1. Supports multi-language content (English/Sinhala) based on `language` prop.
- * 2. Dynamically renders news items using data from JSON files.
- * 3. Uses `HeroMedia` component for media display with titles, descriptions, and buttons.
- * 4. Maintains consistent design with black background and text styling.
+ * The latest update of the game: a few photos and a text with a link to all news.
+ *
+ * Props:
+ *  - language: string ("english" | "sinhala") to select language-specific JSON content.
  */
 const HomeNews = ({ language }) => {
-  // ================= LANGUAGE DATA =================
-  // Select data based on language prop
-  const data = language === "sinhala" ? sinhala : english;
-  const news = data.news; // Array of news/blog items
-
-  // ================= MEDIA IMAGES =================
-  // Predefined images mapped to news items
-  const images = [ img1];
+  const [ref, show] = useInView({ threshold: 0.3, triggerOnce: true });
+  const [item] = (language === "sinhala" ? sinhala : english).news;
 
   return (
-    <section className="relative bg-black ">
+    <section ref={ref} className="bg-black text-white overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 md:px-16 py-20 md:py-30 grid md:grid-cols-2 gap-16 items-center">
 
-      {/* ================= NEWS ITEMS ================= */}
-      {news.map((item, index) => (
-        <div key={index}>
-
-          {/* Optional Section Title */}
-          <h2 className="text-3xl md:text-4xl font-bold 
-            drop-shadow-[0_0_8px_rgba(255,255,255,0.4)] text-white text-center uppercase tracking-widest"
-          >
-            {item.title}
-          </h2>
-
-          {/* HeroMedia Component */}
-          {/*
-            Props:
-            - mediaType: Type of media to display ("image" or "video")
-            - mediaSrc: Source path of media
-            - title: Title of the news/blog item
-            - description: Short description or summary
-            - btnName: Primary button label
-            - btnNameSecond: Secondary button label (optional, e.g., "Play")
-            - trailerLink: Optional link for trailer or external media
-          */}
-          <HeroMedia
-            mediaType="image"
-            mediaSrc={images[index]}
-            title={item.description}
-            description={item.description}
-            btnName={item.btn}
-            btnNameSecond="Play"
-            trailerLink={item.link}
-          />
+        {/* ================= PHOTOS ================= */}
+        <div className="relative aspect-[5/4] max-w-xl w-full mx-auto">
+          {PHOTOS.map(({ src, className, rotate }, index) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              className={`absolute aspect-video object-cover rounded border-y-3 border-x-7 border-white/70
+                shadow-black/80 shadow-2xl transition-all duration-1000 ease-out ${className}
+                ${show ? "opacity-100" : "opacity-0"}`}
+              style={{
+                transform: `rotate(${rotate}deg) translateY(${show ? 0 : 60}px)`,
+                transitionDelay: `${index * 200}ms`,
+              }}
+            />
+          ))}
         </div>
-      ))}
+
+        {/* ================= TEXT ================= */}
+        <div className="space-y-6">
+          <h2 className="text-3xl md:text-5xl font-bold leading-tight text-balance theme-color">{item.title}</h2>
+          <p className="font-semibold leading-loose">
+            <span className="bg-white text-black text-sm md:text-lg p-1 tracking-wide box-decoration-clone">
+              {item.description}
+            </span>
+          </p>
+          <Link
+            to={item.link}
+            className="inline-flex items-center gap-2 font-semibold tracking-widest theme-color hover:drop-shadow-[0_0_12px_rgba(255,0,0,0.7)] transition"
+          >
+            [ <span className="w-3 h-3 rounded-full bg-[#d10000]" />
+            <span className="text-sm text-white">{item.btn}</span> ]
+          </Link>
+        </div>
+
+      </div>
     </section>
   );
 };
