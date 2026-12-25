@@ -26,3 +26,5 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # Fails for known security problems in what visitors get
+      - run: npm audit --omit=dev --audit-level=high

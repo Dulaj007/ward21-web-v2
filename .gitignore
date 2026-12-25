@@ -37,3 +37,6 @@ out/
 
 # Optional: Storybook / other temp files
 .storybook-out/
+
+# Server version of the site, only needed during the build
+.server/

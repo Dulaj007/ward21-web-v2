@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/server.jsx --outDir .server --emptyOutDir && node scripts/prerender.js",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run"
