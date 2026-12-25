@@ -122,17 +122,17 @@ const DownloadModal = ({ isOpen, onClose }) => {
       return;
     }
 
-    // Save comment & download info to Firebase
-    const commentsRef = ref(database, "comments/");
-    await push(commentsRef, {
-      name,
-      email,
-      content: comment,
-      timestamp: Date.now(),
-    });
-
-    const downloadUsersRef = ref(database, "downloadUsers/");
-    await push(downloadUsersRef, { name, email, timestamp: Date.now() });
+    // Save comment & download info to Firebase.
+    // Everybody can read the comments, so the email only goes to "downloadUsers".
+    // The download starts even if one of the two cannot be saved.
+    const timestamp = Date.now();
+    const saved = await Promise.allSettled([
+      push(ref(database, "comments/"), { name, content: comment, timestamp }),
+      push(ref(database, "downloadUsers/"), { name, email, timestamp }),
+    ]);
+    saved
+      .filter((result) => result.status === "rejected")
+      .forEach((result) => console.error("Could not save:", result.reason));
 
     // Trigger file download
     window.open(
@@ -184,6 +184,7 @@ const DownloadModal = ({ isOpen, onClose }) => {
             <input
               type="text"
               placeholder="Name"
+              maxLength={80}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={`w-full text-base p-3 pl-5 tracking-widest rounded-3xl border drop-shadow-[0_0_8px_rgba(255,255,255,0.4)] ${

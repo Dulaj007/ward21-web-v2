@@ -140,11 +140,14 @@ ward21-web-v2/
 
 ---
 
-### 5. Firebase (Firestore)
+### 5. Firebase (Realtime Database)
 Stores:
-- Player feedback
-- Bug reports
+- Player feedback: public, only name and text
+- Bug and DMCA reports (email & name)
 - Download submissions (email & name)
+
+`database.rules.json` holds the access rules: visitors can read the comments, add new entries, and nothing else.
+Paste it in the Firebase console under *Realtime Database → Rules*.
 
 Additional features:
 - Secure and scalable backend

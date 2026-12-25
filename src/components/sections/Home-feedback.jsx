@@ -20,7 +20,6 @@ const HomeFeedback = () => {
   // ================= STATE VARIABLES =================
   const [comments, setComments] = useState([]);   // Holds all fetched comments
   const [name, setName] = useState("");           // Form input: Name
-  const [email, setEmail] = useState("");         // Form input: Email
   const [content, setContent] = useState("");     // Form input: Comment text
   const [error, setError] = useState("");         // Error messages
   const [success, setSuccess] = useState("");     // Success messages
@@ -33,7 +32,8 @@ const HomeFeedback = () => {
       const commentsArray = data
         ? Object.keys(data).map((key) => ({
             id: key,
-            ...data[key],
+            name: data[key].name,
+            content: data[key].content,
           }))
         : [];
       setComments(commentsArray);
@@ -50,23 +50,22 @@ const HomeFeedback = () => {
     setSuccess("");
 
     // Validate all fields
-    if (!name || !email || !content) {
+    if (!name || !content) {
       setError("Please fill in all fields before submitting.");
       return;
     }
 
     try {
+      // Everybody can read the comments, so no contact details may be stored here
       const commentsRef = ref(database, "comments/");
       await push(commentsRef, {
         name,
-        email,
         content,
         timestamp: Date.now(),
       });
 
       // Clear form inputs
       setName("");
-      setEmail("");
       setContent("");
       setSuccess("Your comment has been posted successfully!");
     } catch (err) {
@@ -216,18 +215,9 @@ const HomeFeedback = () => {
                 type="text"
                 placeholder="Name"
                 aria-label="Name"
+                maxLength={80}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] border border-white/20 rounded-4xl px-4 py-3 text-white outline-none focus:border-white/50 transition"
-              />
-
-              {/* Email Input */}
-              <input
-                type="email"
-                placeholder="Email"
-                aria-label="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
                 className="w-full drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] border border-white/20 rounded-4xl px-4 py-3 text-white outline-none focus:border-white/50 transition"
               />
 
@@ -236,6 +226,7 @@ const HomeFeedback = () => {
                 rows="4"
                 placeholder="Comment"
                 aria-label="Comment"
+                maxLength={300}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 className="w-full drop-shadow-[0_0_8px_rgba(255,255,255,0.8)] border border-white/20 rounded-4xl px-4 py-3 text-white outline-none resize-none focus:border-white/50 transition"
