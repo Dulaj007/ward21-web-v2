@@ -1,22 +1,22 @@
-import React from "react";
 import { Link } from "react-router-dom";
+import Light from "../components/Light";
+import { photo } from "../lib/photos";
+import { useText } from "../lib/useText";
 
-const NotFound = () => {
+export default function NotFound() {
+  const { t, to } = useText();
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-black text-white px-6">
-      <h1 className="text-6xl md:text-8xl font-bold mb-6">404</h1>
-      <p className="text-xl md:text-2xl mb-6">Oops! Page Not Found</p>
-      <p className="mb-6 text-white/70">
-        The page you are looking for does not exist.
-      </p>
-      <Link
-        to="/"
-        className="px-6 py-3 bg-red-700 text-white rounded-lg hover:bg-red-600 transition"
-      >
-        Go Back Home
-      </Link>
-    </div>
+    <section className="relative flex h-svh min-h-130 items-end overflow-hidden">
+      <img src={photo("stairs").large} alt="" className="cover" />
+      <Light beam depth={0.6} radius="clamp(15rem, 30vw, 34rem)" />
+      <div className="absolute inset-0 bg-linear-to-t from-night via-night/20 to-transparent" />
+      <div className="relative px-5 pb-16 sm:px-10 sm:pb-20">
+        <h1 className="heading">{t.notFound.title}</h1>
+        <p className="mt-5 mb-8 max-w-xl text-lg sm:text-xl">{t.notFound.text}</p>
+        <Link to={to("/")} className="button">
+          {t.notFound.home}
+        </Link>
+      </div>
+    </section>
   );
-};
-
-export default NotFound;
+}
