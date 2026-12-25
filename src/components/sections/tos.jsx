@@ -100,8 +100,9 @@ const TOS = () => {
         <h2 className="text-2xl font-semibold">8. Privacy Policy</h2>
         <p className="font-semibold">Website Privacy</p>
         <p>
-          We collect names and emails only for comments, bug reports, and
-          download tracking. This data is never shared with third parties.
+          We collect names and emails only for reports and download tracking.
+          This data is never shared with third parties. Comments are public and
+          contain only your name and your text.
         </p>
         <p className="font-semibold">Game Privacy</p>
         <p>
