@@ -1,7 +1,10 @@
 import Finale from "../sections/Finale";
 import Hallway from "../sections/Hallway";
 import Hero from "../sections/Hero";
+import Inside from "../sections/Inside";
+import Requirements from "../sections/Requirements";
 import Story from "../sections/Story";
+import Trailer from "../sections/Trailer";
 
 export default function Home() {
   return (
@@ -9,6 +12,9 @@ export default function Home() {
       <Hero />
       <Story />
       <Hallway />
+      <Inside />
+      <Trailer />
+      <Requirements />
       <Finale />
     </>
   );
