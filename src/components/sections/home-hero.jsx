@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
-import bgVideo from "../../assets/vid/bgrv.mp4";
+import wideVideo from "../../assets/vid/hero.mp4";
+import phoneVideo from "../../assets/vid/hero-phone.mp4";
+import firstFrame from "../../assets/img/hero-poster.webp";
 import TrailerButton from "../ui/TrailerButton";
 import HeroIcon from "../../assets/img/ward21-logo2.png";
 import { FaDiscord, FaInstagram, FaGithub, FaLinkedinIn } from "react-icons/fa";
@@ -40,15 +42,20 @@ const HeroSection = ({ language = "english" }) => {
           Fullscreen video acting as the hero section background.
           - Opacity reduced to 60% to improve contrast for overlay content.
           - autoplay, loop, muted, playsInline ensures seamless background playback.
+          - Upright screens only show the middle of the picture, so they load a smaller, cropped file.
+          - The first frame is shown until the video is ready.
       */}
       <video
         className="absolute inset-0 w-full h-full opacity-60 object-cover"
-        src={bgVideo}
+        poster={firstFrame}
         autoPlay
         loop
         muted
         playsInline
-      />
+      >
+        <source src={wideVideo} type="video/mp4" media="(min-aspect-ratio: 3/4)" />
+        <source src={phoneVideo} type="video/mp4" />
+      </video>
 
       {/* ---------------- GRADIENT OVERLAY ----------------
           Overlay gradient from black to transparent to enhance readability of text
